@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "mapeo_series": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer"
+        }
+      }
+    },
+    "limites_estados": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "bajas": { "type": "number" },
+          "mb": { "type": "number" },
+          "medias": { "type": "number" },
+          "ma": { "type": "number" },
+          "altas": { "type": "number" }
+        },
+        "required": [
+          "bajas",
+          "mb",
+          "medias",
+          "ma",
+          "altas"
+        ],
+        "additionalProperties": false
+      },
+      "propertyNames": {
+        "pattern": "^[0-9]+$"
+      }
+    },
+    "hidro": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "series_altura": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nombre"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "station_names": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "propertyNames": {
+        "pattern": "^[0-9]+$"
+      }
+    }
+  },
+  "required": [
+    "mapeo_series",
+    "limites_estados",
+    "hidro",
+    "station_names"
+  ],
+  "additionalProperties": false
+}

@@ -1,4 +1,5 @@
 {
+    "$schema": "../../public/schemas/semanal.json",
     "mapeo_series": {
         "paraguay": {
             "caudal": 906
@@ -102,6 +103,7 @@
             "id": "alto-parana",
             "nombre": "Río Paraná en Brasil",
             "series": [
+                16493,
                 940,
                 941
             ]
@@ -162,5 +164,8 @@
                 84
             ]
         }
-    ]
+    ],
+    "station_names": {
+        "4703": "Porto Primavera"
+    }
 }

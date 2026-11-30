@@ -2,6 +2,7 @@ import axios, { AxiosRequestConfig } from 'axios';
 import { AxiosResponse } from 'axios';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { ConfigSemanal} from './config_semanal'
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -351,7 +352,7 @@ function formatReportNumber(value: number | null): string {
     return Math.trunc(value).toLocaleString('en-US').replace(/,/g, '.')
 }
 
-function getHydrologicalState(value: number | null, seriesId: number, thresholds: Record<string, HydrologicalThresholds>): string {
+function getHydrologicalState(value: number | null | undefined, seriesId: number, thresholds: Record<string, HydrologicalThresholds>): string {
     if(value == null) {
         return "S/D"
     }
@@ -465,7 +466,7 @@ export async function getHydrologicalReport(
 
 export async function getValuesSemanal() {
     const config = await loadConfig()
-    const config_semanal = await loadConfig(path.join(__dirname,'../config/semanal/default.json'))
+    const config_semanal : ConfigSemanal = await loadConfig(path.join(__dirname,'../config/semanal/default.json'))
     const datos_mapa_semanal = await getHydrologicalReport(
         config.api_url,
         config_semanal.mapeo_series,
@@ -488,10 +489,13 @@ export async function getValuesSemanal() {
             // tabla caudales
             for(const serie of region.series) {
                 console.debug(`retrieving series ${serie}...`)
-                const row = await fetchValuesSemanal(serie, -7, 8, config.api_url, a5_token, 0)
+                const row = await fetchValuesSemanal(serie, -30, 8, config.api_url, a5_token, 0, -8)
                 i = i + 1
                 if(i == region.series.length && row.obs) {
-                    condicion = getHydrologicalState(row.obs?.mean,serie, config_semanal.limites_estados)
+                    condicion = getHydrologicalState(row.obs_stats?.mean, serie, config_semanal.limites_estados)
+                }
+                if(row.estacion_id.toString() in config_semanal.station_names) {
+                    row.estacion_nombre = config_semanal.station_names[row.estacion_id]
                 }
                 rows.push(row)
             }
@@ -502,8 +506,11 @@ export async function getValuesSemanal() {
             // tabla alturas
             for(const serie of region.series_altura) {
                 console.debug(`retrieving series ${serie}...`)
-                const row = await fetchValuesSemanal(serie, -7, 8, config.api_url, a5_token, 2)
+                const row = await fetchValuesSemanal(serie, -30, 8, config.api_url, a5_token, 2, -8)
                 i = i + 1
+                if(row.estacion_id.toString() in config_semanal.station_names) {
+                    row.estacion_nombre = config_semanal.station_names[row.estacion_id]
+                }
                 rows_altura.push(row)
             }
         }
@@ -708,8 +715,10 @@ interface FilaTablaSemanal {
     var_nombre: string
     unidades_nombre: string
     unidades_abrev: string
-    obs?: ObsStats
-    prono?: ObsStats
+    obs: Obs[]
+    obs_stats?: ObsStats
+    prono: Prono[]
+    prono_stats?: ObsStats
     tendencia?: string
 
 }
@@ -718,7 +727,12 @@ interface FilaTablaSemanal {
 
 type Obs = [string, string, number, string]
 
-function getObsStats(observaciones : Obs[], precision? : number) : ObsStats {
+function getObsStats(observaciones : Obs[], precision? : number, timestart_days? : number) : ObsStats {
+    if(timestart_days != null) {
+        const ts = new Date()
+        ts.setDate(ts.getDate() + timestart_days)
+        observaciones = observaciones.filter(o => new Date(o[0]).getTime() >= ts.getTime())
+    }
     var o_timestart = observaciones[0][0] 
 	var o_timeend = observaciones[0][1] 
 	var minval = observaciones[0][2] 
@@ -804,16 +818,34 @@ interface PronoResumen {
     cal_stats?: Object
 }
 
-function getPronoStats(series: CorridaSerie[]) : PronoStats {
-    var o_timestart = series[0].pronosticos[0].timestart
-	var o_timeend = series[0].pronosticos[0].timeend
-	var minval = series[0].pronosticos[0].valor
-	var maxval = series[0].pronosticos[0].valor
+function getPronoStats(series: CorridaSerie[], timestart_days?: number) : PronoStats {
+
+    if(timestart_days) {
+        const ts  = new Date()
+        ts.setDate(ts.getDate() + timestart_days)
+        var series_0_pronosticos = series[0].pronosticos.filter(p => new Date(p.timestart).getTime() >= ts.getTime())
+    } else {
+        var series_0_pronosticos = series[0].pronosticos.map(p => p)
+    }
+    if(!series_0_pronosticos.length) {
+        throw new Error("No se encontraron pronósticos")
+    }
+    var o_timestart = series_0_pronosticos[0].timestart
+	var o_timeend = series_0_pronosticos[0].timeend
+	var minval = series_0_pronosticos[0].valor
+	var maxval = series_0_pronosticos[0].valor
 	var sum = 0
 	var count = 0
     var count_nulls = 0
     for(const serie of series) {
         for(const o of serie.pronosticos) {
+            if(timestart_days) {
+                const ts  = new Date()
+                ts.setDate(ts.getDate() + timestart_days)
+                if(new Date(o.timestart).getTime() < ts.getTime()) {
+                    continue
+                }
+            }
             o_timestart = (o.timestart < o_timestart) ? o.timestart : o_timestart
             o_timeend = (o.timeend > o_timeend) ? o.timeend : o_timeend
             minval = (o.valor !== null) ? (minval !== null) ? (o.valor < minval) ? o.valor : minval : o.valor : minval 
@@ -837,8 +869,9 @@ function getPronoStats(series: CorridaSerie[]) : PronoStats {
     }
 }
 
-function getPronoStatsAll(pronosticos : Calibrado[], precision? : number) : ObsStats {
-    const stats = pronosticos.filter(p=>p.corrida).map(p => getPronoStats(p.corrida!.series))
+function getPronoStatsAll(pronosticos : Calibrado[], precision? : number, timestart_days?: number) : ObsStats {
+
+    const stats = pronosticos.filter(p=>p.corrida && p.corrida.series && p.corrida.series.length).map(p => getPronoStats(p.corrida!.series, timestart_days))
     if(!stats.length) {
         throw new Error("No hay prono para calcular stats")
     }
@@ -909,7 +942,8 @@ export async function fetchValuesSemanal(
     timeend_days: number=15,
     api_url: string="https://alerta.ina.gob.ar/a5",
     api_token: string="my_token",
-    precision: number = 2
+    precision: number = 2,
+    timestart_stats: number=-7
 ) : Promise<FilaTablaSemanal> {
     const ts = new Date()
     ts.setDate(ts.getDate() + timestart_days)
@@ -939,20 +973,22 @@ export async function fetchValuesSemanal(
         estacion_nombre: d.estacion.nombre,
         var_nombre: d.var.nombre,
         unidades_nombre: d.unidades.nombre,
-        unidades_abrev: d.unidades.abrev
+        unidades_abrev: d.unidades.abrev,
+        obs: d.observaciones,
+        prono: d.pronosticos
     }
     
     if(!d.observaciones.length) {
         console.warn("No hay observaciones")
     } else {
-        fila_semanal.obs = getObsStats(d.observaciones, precision)
+        fila_semanal.obs_stats = getObsStats(d.observaciones, precision, timestart_stats)
     }
     if(!d.pronosticos) {
         console.warn("No hay pronósticos")
     } else if(!d.pronosticos.length) {
         console.warn("No hay pronósticos")
     } else{
-        fila_semanal.prono = getPronoStatsAll(d.pronosticos, precision)
+        fila_semanal.prono_stats = getPronoStatsAll(d.pronosticos, precision, timestart_stats)
     }
     return fila_semanal
 }

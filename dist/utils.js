@@ -322,10 +322,13 @@ export async function getValuesSemanal() {
             // tabla caudales
             for (const serie of region.series) {
                 console.debug(`retrieving series ${serie}...`);
-                const row = await fetchValuesSemanal(serie, -7, 8, config.api_url, a5_token, 0);
+                const row = await fetchValuesSemanal(serie, -30, 8, config.api_url, a5_token, 0, -8);
                 i = i + 1;
                 if (i == region.series.length && row.obs) {
-                    condicion = getHydrologicalState(row.obs?.mean, serie, config_semanal.limites_estados);
+                    condicion = getHydrologicalState(row.obs_stats?.mean, serie, config_semanal.limites_estados);
+                }
+                if (row.estacion_id.toString() in config_semanal.station_names) {
+                    row.estacion_nombre = config_semanal.station_names[row.estacion_id];
                 }
                 rows.push(row);
             }
@@ -336,8 +339,11 @@ export async function getValuesSemanal() {
             // tabla alturas
             for (const serie of region.series_altura) {
                 console.debug(`retrieving series ${serie}...`);
-                const row = await fetchValuesSemanal(serie, -7, 8, config.api_url, a5_token, 2);
+                const row = await fetchValuesSemanal(serie, -30, 8, config.api_url, a5_token, 2, -8);
                 i = i + 1;
+                if (row.estacion_id.toString() in config_semanal.station_names) {
+                    row.estacion_nombre = config_semanal.station_names[row.estacion_id];
+                }
                 rows_altura.push(row);
             }
         }
@@ -494,7 +500,12 @@ const defaults = {
         Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
         Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.`
 };
-function getObsStats(observaciones, precision) {
+function getObsStats(observaciones, precision, timestart_days) {
+    if (timestart_days != null) {
+        const ts = new Date();
+        ts.setDate(ts.getDate() + timestart_days);
+        observaciones = observaciones.filter(o => new Date(o[0]).getTime() >= ts.getTime());
+    }
     var o_timestart = observaciones[0][0];
     var o_timeend = observaciones[0][1];
     var minval = observaciones[0][2];
@@ -526,16 +537,34 @@ function getObsStats(observaciones, precision) {
         nulls: count_nulls
     };
 }
-function getPronoStats(series) {
-    var o_timestart = series[0].pronosticos[0].timestart;
-    var o_timeend = series[0].pronosticos[0].timeend;
-    var minval = series[0].pronosticos[0].valor;
-    var maxval = series[0].pronosticos[0].valor;
+function getPronoStats(series, timestart_days) {
+    if (timestart_days) {
+        const ts = new Date();
+        ts.setDate(ts.getDate() + timestart_days);
+        var series_0_pronosticos = series[0].pronosticos.filter(p => new Date(p.timestart).getTime() >= ts.getTime());
+    }
+    else {
+        var series_0_pronosticos = series[0].pronosticos.map(p => p);
+    }
+    if (!series_0_pronosticos.length) {
+        throw new Error("No se encontraron pronósticos");
+    }
+    var o_timestart = series_0_pronosticos[0].timestart;
+    var o_timeend = series_0_pronosticos[0].timeend;
+    var minval = series_0_pronosticos[0].valor;
+    var maxval = series_0_pronosticos[0].valor;
     var sum = 0;
     var count = 0;
     var count_nulls = 0;
     for (const serie of series) {
         for (const o of serie.pronosticos) {
+            if (timestart_days) {
+                const ts = new Date();
+                ts.setDate(ts.getDate() + timestart_days);
+                if (new Date(o.timestart).getTime() < ts.getTime()) {
+                    continue;
+                }
+            }
             o_timestart = (o.timestart < o_timestart) ? o.timestart : o_timestart;
             o_timeend = (o.timeend > o_timeend) ? o.timeend : o_timeend;
             minval = (o.valor !== null) ? (minval !== null) ? (o.valor < minval) ? o.valor : minval : o.valor : minval;
@@ -557,8 +586,8 @@ function getPronoStats(series) {
         qualifiers: new Set(series.map(s => s.qualifier))
     };
 }
-function getPronoStatsAll(pronosticos, precision) {
-    const stats = pronosticos.filter(p => p.corrida).map(p => getPronoStats(p.corrida.series));
+function getPronoStatsAll(pronosticos, precision, timestart_days) {
+    const stats = pronosticos.filter(p => p.corrida && p.corrida.series && p.corrida.series.length).map(p => getPronoStats(p.corrida.series, timestart_days));
     if (!stats.length) {
         throw new Error("No hay prono para calcular stats");
     }
@@ -611,7 +640,7 @@ function getPronoResumen(pronosticos) {
     }
     return result;
 }
-export async function fetchValuesSemanal(series_id, timestart_days = -7, timeend_days = 15, api_url = "https://alerta.ina.gob.ar/a5", api_token = "my_token", precision = 2) {
+export async function fetchValuesSemanal(series_id, timestart_days = -7, timeend_days = 15, api_url = "https://alerta.ina.gob.ar/a5", api_token = "my_token", precision = 2, timestart_stats = -7) {
     const ts = new Date();
     ts.setDate(ts.getDate() + timestart_days);
     const te = new Date();
@@ -636,13 +665,15 @@ export async function fetchValuesSemanal(series_id, timestart_days = -7, timeend
         estacion_nombre: d.estacion.nombre,
         var_nombre: d.var.nombre,
         unidades_nombre: d.unidades.nombre,
-        unidades_abrev: d.unidades.abrev
+        unidades_abrev: d.unidades.abrev,
+        obs: d.observaciones,
+        prono: d.pronosticos
     };
     if (!d.observaciones.length) {
         console.warn("No hay observaciones");
     }
     else {
-        fila_semanal.obs = getObsStats(d.observaciones, precision);
+        fila_semanal.obs_stats = getObsStats(d.observaciones, precision, timestart_stats);
     }
     if (!d.pronosticos) {
         console.warn("No hay pronósticos");
@@ -651,7 +682,7 @@ export async function fetchValuesSemanal(series_id, timestart_days = -7, timeend
         console.warn("No hay pronósticos");
     }
     else {
-        fila_semanal.prono = getPronoStatsAll(d.pronosticos, precision);
+        fila_semanal.prono_stats = getPronoStatsAll(d.pronosticos, precision, timestart_stats);
     }
     return fila_semanal;
 }

@@ -53,11 +53,11 @@ function renderWeeklyRows(rows, element_id) {
         stationCell.appendChild(stationLink);
         row.appendChild(stationCell);
 
-        appendCell(row, station.obs && station.obs.min);
-        appendCell(row, station.obs && station.obs.max);
-        appendCell(row, station.obs && station.obs.mean);
-        const forecastMin = station.prono && station.prono.min;
-        const forecastMax = station.prono && station.prono.max;
+        appendCell(row, station.obs_stats && station.obs_stats.min);
+        appendCell(row, station.obs_stats && station.obs_stats.max);
+        appendCell(row, station.obs_stats && station.obs_stats.mean);
+        const forecastMin = station.prono_stats && station.prono_stats.min;
+        const forecastMax = station.prono_stats && station.prono_stats.max;
         appendCell(row, `[${forecastMin == null ? "" : forecastMin} - ${forecastMax == null ? "" : forecastMax}]`);
         appendCell(row, station.tendencia);
         appendCell(row, "");

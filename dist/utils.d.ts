@@ -138,9 +138,17 @@ interface FilaTablaSemanal {
     var_nombre: string;
     unidades_nombre: string;
     unidades_abrev: string;
-    obs?: ObsStats;
-    prono?: ObsStats;
+    obs: Obs[];
+    obs_stats?: ObsStats;
+    prono: Prono[];
+    prono_stats?: ObsStats;
     tendencia?: string;
 }
-export declare function fetchValuesSemanal(series_id: number, timestart_days?: number, timeend_days?: number, api_url?: string, api_token?: string, precision?: number): Promise<FilaTablaSemanal>;
+type Obs = [string, string, number, string];
+interface Prono {
+    timestart: string;
+    timeend: string;
+    valor: number;
+}
+export declare function fetchValuesSemanal(series_id: number, timestart_days?: number, timeend_days?: number, api_url?: string, api_token?: string, precision?: number, timestart_stats?: number): Promise<FilaTablaSemanal>;
 export {};

@@ -105,50 +105,69 @@
         <div class="region-hidro" id="hidro-{{@key}}">
           <div class="region-hidro-content">
             <h4 id="hidro-{{@key}}-nombre">{{this.nombre}}</h4>
-            <b id="hidro-{{@key}}-condicion">{{this.condicion}}</b>
+            <b id="hidro-{{@key}}-condicion">{{this.condicion}}</b> 
+            <div class="paragraph">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem. Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur? Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat quo voluptas nulla pariatur?</div>
             {{#if this.tabla}}
-            <div class="table-wrapper">
-              <table class="table-hover tabla-hidro tabla-hidro-semanal">
-                <caption>Caudales. Valores observados en los últimos 7 días y tendencia para los próximos 7 días</caption>
-                <thead>
-                  <th>Sección</th>
-                  <th>Mínimo observado [m<sup>3</sup>/s]</th>
-                  <th>Máximo observado [m<sup>3</sup>/s]</th>
-                  <th>Promedio observado [m<sup>3</sup>/s]</th>
-                  <th>Rango probable [m<sup>3</sup>/s]</th>
-                  <th>Escenario (tendencia)</th>
-                  <th></th>
-                </thead>
-                <tbody id="tabla-caudales-body-{{@key}}">
-                {{#each this.tabla}}
-                <tr data-id="{{this.id}}" data-series_id="{{this.series_id}}" data-x="{{this.x}}" data-y="{{this.y}}"
-                  data-status_color="{{this.status_color}}" data-status_text="{{this.status_text}}"
-                  data-percentil="{{this.percentil}}" data-tendencia="{{this.tendencia_text}}" data-aviso="{{this.aviso_text}}">
-                  <td>
-                    <div class="as-link" 
-                         data-bs-toggle="modal" 
-                         data-bs-target="#hidrolinksModal" 
-                         data-title="{{this.estacion_nombre}}" 
-                         data-id="{{this.series_id}}" 
-                         data-seccionesurl="https://alerta.ina.gob.ar/a5/secciones?seriesId={{this.series_id}}">
-                      {{this.estacion_nombre}}
-                    </div>
-                  </td>
-                  <td>{{this.obs.min}}</td>
-                  <td>{{this.obs.max}}</td>
-                  <td>{{this.obs.mean}}</td>
-                  <td>[{{this.prono.min}} - {{this.prono.max}}]</td>
-                  <td>{{this.tendencia}}</td>
-                </tr>
-                {{/each}}
-                </tbody>
-              </table>
+            <div class="q-chart-and-graph">
+              {{!-- <div class="btn-group btn-group-sm mb-2 toggle-chart-graph" role="group">
+                  <button type="button" class="btn btn-primary toggle-view" data-view="table">
+                      Tabla
+                  </button>
+                  <button type="button" class="btn btn-outline-primary toggle-view" data-view="chart">
+                      Gráfico
+                  </button>
+              </div> --}}
+              <div class="table-wrapper">
+                <table class="table-hover tabla-hidro tabla-hidro-semanal">
+                  <thead>
+                    <th>Sección</th>
+                    <th>Mínimo observado [m<sup>3</sup>/s]</th>
+                    <th>Máximo observado [m<sup>3</sup>/s]</th>
+                    <th>Promedio observado [m<sup>3</sup>/s]</th>
+                    <th>Rango probable [m<sup>3</sup>/s]</th>
+                    <th>Escenario (tendencia)</th>
+                    <th></th>
+                  </thead>
+                  <tbody id="tabla-caudales-body-{{@key}}">
+                  {{#each this.tabla}}
+                  <tr data-id="{{this.id}}" data-series_id="{{this.series_id}}" data-x="{{this.x}}" data-y="{{this.y}}"
+                    data-status_color="{{this.status_color}}" data-status_text="{{this.status_text}}"
+                    data-percentil="{{this.percentil}}" data-tendencia="{{this.tendencia_text}}" data-aviso="{{this.aviso_text}}">
+                    <td>
+                      <div class="as-link" 
+                          data-bs-toggle="modal" 
+                          data-bs-target="#hidrolinksModal" 
+                          data-title="{{this.estacion_nombre}}" 
+                          data-id="{{this.series_id}}" 
+                          data-seccionesurl="https://alerta.ina.gob.ar/a5/secciones?seriesId={{this.series_id}}">
+                        {{this.estacion_nombre}}
+                      </div>
+                    </td>
+                    <td>{{this.obs_stats.min}}</td>
+                    <td>{{this.obs_stats.max}}</td>
+                    <td>{{this.obs_stats.mean}}</td>
+                    <td>[{{this.prono_stats.min}} - {{this.prono_stats.max}}]</td>
+                    <td>{{this.tendencia}}</td>
+                  </tr>
+                  {{/each}}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                        <td colspan="6">
+                            <small>
+                                Los rangos corresponden a los últimos 7 días (observado) y los próximos 7 días (tendencia)
+                            </small>
+                        </td>
+                    </tr>
+                </tfoot>
+                </table>
+              </div>
+              <div class="q-plot-container" id="q-plot-hidro-{{@key}}"></div>
             </div>
             {{/if}}
             {{#if this.tabla_altura}}
             <div class="table-wrapper">
               <table class="table-hover tabla-hidro tabla-hidro-semanal">
-                <caption>Alturas. Valores observados en los últimos 7 días y tendencia para los próximos 7 días</caption>
                 <thead>
                   <th>Sección</th>
                   <th>Mínimo observado [m]</th>
@@ -173,18 +192,27 @@
                          data-seccionesurl="https://alerta.ina.gob.ar/a5/secciones?seriesId={{this.series_id}}">
                       {{this.estacion_nombre}}</div>
                   </td>
-                  <td>{{this.obs.min}}</td>
-                  <td>{{this.obs.max}}</td>
-                  <td>{{this.obs.mean}}</td>
-                  <td>[{{this.prono.min}} - {{this.prono.max}}]</td>
+                  <td>{{this.obs_stats.min}}</td>
+                  <td>{{this.obs_stats.max}}</td>
+                  <td>{{this.obs_stats.mean}}</td>
+                  <td>[{{this.prono_stats.min}} - {{this.prono_stats.max}}]</td>
                   <td>{{this.tendencia}}</td>
                 </tr>
                 {{/each}}
                 </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="6">
+                            <small>
+                                Los rangos corresponden a los últimos 7 días (observado) y los próximos 7 días (tendencia)
+                            </small>
+                        </td>
+                    </tr>
+                </tfoot>
               </table>
             </div>
+            <div class="h-plot-container" id="h-plot-hidro-{{@key}}"></div>
             {{/if}}
-            <div class="paragraph">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem. Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur? Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat quo voluptas nulla pariatur?</div>
           </div>
         </div>
         {{/each}}
@@ -208,3 +236,188 @@
     </div>
   </div>
 </div>
+<div id="chart-container"></div>
+
+<script>
+  {{#each hidro}}
+    {{#if this.tabla}}
+      Highcharts.chart("q-plot-hidro-{{@key}}", {
+        chart: {
+            type: 'scatter',
+            zooming: {
+                type: 'xy'
+            }
+        },
+
+        title: {
+            text: ''
+        },
+
+        xAxis: {
+            type: 'datetime',
+            title: {
+                text: 'Fecha'
+            }
+        },
+
+        yAxis: {
+            title: {
+                text: 'Caudal (m³/s)'
+            }
+        },
+
+        tooltip: {
+            xDateFormat: '%d/%m/%Y %H:%M',
+            pointFormat: '<b>{point.y}</b>'
+        },
+
+        series: [
+            {{#each this.tabla}}
+            {
+                id: '{{this.estacion_id}}-obs',
+                name: '{{this.estacion_nombre}}',
+                data: [
+                    {{#each this.obs}}
+                      [Date.parse('{{0}}'), {{2}}],
+                    {{/each}}
+                ],
+                color: Highcharts.getOptions().colors[{{@index}}]
+            },
+            {{#if this.prono_stats}}
+              {
+                id: '{{this.estacion_id}}-prono',
+                linkedTo: '{{this.estacion_id}}-obs',
+                name: '{{this.estacion_nombre}}-prono',
+                data: [
+                    [Date.parse('{{this.prono_stats.timestart}}'), {{this.prono_stats.min}}, {{this.prono_stats.max}}],
+                    [Date.parse('{{this.prono_stats.timeend}}'), {{this.prono_stats.min}}, {{this.prono_stats.max}}]
+                ],
+                showInLegend: false,
+                type: "arearange",
+                color: Highcharts.getOptions().colors[{{@index}}],
+                fillOpacity: 0.2,
+                lineWidth: 0,
+                enableMouseTracking: true,
+                zIndex: 0,
+                marker: {
+                    enabled: false
+                }
+              },
+              {
+                id: '{{this.estacion_id}}-prono-mean',
+                name: '{{this.estacion_nombre}}-prono-mean',
+                linkedTo: '{{this.estacion_id}}-obs',
+                type: 'line',
+                data: [
+                  [Date.parse('{{this.prono_stats.timestart}}'), {{this.prono_stats.mean}}],
+                  [Date.parse('{{this.prono_stats.timeend}}'), {{this.prono_stats.mean}}]
+                ],
+                color: Highcharts.getOptions().colors[{{@index}}],
+                dashStyle: 'Dash',
+                zIndex: 1,
+                marker: {
+                    enabled: false
+                }
+              },
+            {{/if}}
+            {{/each}}
+        ],
+        plotOptions: {
+            scatter: {
+                lineWidth: 1
+            }
+        }
+      })
+    {{/if}}
+    {{#if this.tabla_altura}}
+      Highcharts.chart("h-plot-hidro-{{@key}}", {
+        chart: {
+            type: 'scatter',
+            zooming: {
+                type: 'xy'
+            }
+        },
+
+        title: {
+            text: ''
+        },
+
+        xAxis: {
+            type: 'datetime',
+            title: {
+                text: 'Fecha'
+            }
+        },
+
+        yAxis: {
+            title: {
+                text: 'Altura (m)'
+            }
+        },
+
+        tooltip: {
+            xDateFormat: '%d/%m/%Y %H:%M',
+            pointFormat: '<b>{point.y}</b>'
+        },
+
+        series: [
+            {{#each this.tabla_altura}}
+            {
+                id: '{{this.estacion_id}}-obs',
+                name: '{{this.estacion_nombre}}',
+                data: [
+                    {{#each this.obs}}
+                      [Date.parse('{{0}}'), {{2}}],
+                    {{/each}}
+                ],
+                color: Highcharts.getOptions().colors[{{@index}}]
+            },
+            {{#if this.prono_stats}}
+              {
+                id: '{{this.estacion_id}}-prono',
+                linkedTo: '{{this.estacion_id}}-obs',
+                name: '{{this.estacion_nombre}}-prono',
+                data: [
+                  [Date.parse('{{this.prono_stats.timestart}}'), {{this.prono_stats.min}}, {{this.prono_stats.max}}],
+                  [Date.parse('{{this.prono_stats.timeend}}'), {{this.prono_stats.min}}, {{this.prono_stats.max}}]
+                ],
+                showInLegend: false,
+                type: "arearange",
+                color: Highcharts.getOptions().colors[{{@index}}],
+                fillOpacity: 0.2,
+                lineWidth: 0,
+                enableMouseTracking: true,
+                zIndex: 0,
+                marker: {
+                    enabled: false
+                }
+              },
+              {
+                id: '{{this.estacion_id}}-prono-mean',
+                name: '{{this.estacion_nombre}}-prono-mean',
+                linkedTo: '{{this.estacion_id}}-obs',
+                type: 'line',
+                data: [
+                  [Date.parse('{{this.prono_stats.timestart}}'), {{this.prono_stats.mean}}],
+                  [Date.parse('{{this.prono_stats.timeend}}'), {{this.prono_stats.mean}}]
+                ],
+                color: Highcharts.getOptions().colors[{{@index}}],
+                dashStyle: 'Dash',
+                zIndex: 1,
+                marker: {
+                    enabled: false
+                }
+              },
+            {{/if}}
+            {{/each}}
+        ],
+        plotOptions: {
+            scatter: {
+                lineWidth: 1
+            }
+        }
+      });
+    {{/if}}
+  {{/each}}
+  
+</script>

@@ -61,6 +61,8 @@
   <script src="my_js/mapaPmad.js"></script>
   <script src="my_js/actualizar_semanal.js"></script>
   <script src="my_js/regiones_hidro.js"></script>
+  <script src="https://code.highcharts.com/highcharts.js"></script>
+  <script src="https://code.highcharts.com/highcharts-more.js"></script>
   <style>
     /* #editor, div.richText {  */
       /* width: 794px;  */
@@ -202,8 +204,8 @@
           alert(error_text)
           throw new Error(`HTTP ${response.status} - ${response.statusText}: ${error_text}`);
         }
-        const response_text = await response.text()
-        $("textarea#editor").val(response_text).trigger("change")
+        const response_text = await response.text();
+        $("textarea#editor").val(response_text).trigger("change");
         await new Promise(requestAnimationFrame);
         await new Promise(requestAnimationFrame);
         setupTabs()
@@ -426,8 +428,6 @@
     //   })
     //   return dom.innerHTML
     // }
-
-
 
   </script>
 </body>

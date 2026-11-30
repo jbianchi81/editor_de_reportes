@@ -75,6 +75,11 @@ function selectRegion(index, focusTablist) {
     const hydroPanel = document.getElementById(`hidro-${region.id}`);
     // if (hydroPanel) hydroPanel.hidden = false;
     if (hydroPanel) hydroPanel.classList.add("is-visible")
+
+    document.querySelector('.pmad-tabs-top').scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+    });
 }
 
 function setupTabs() {

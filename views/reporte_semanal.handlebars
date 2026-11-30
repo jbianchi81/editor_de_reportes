@@ -35,6 +35,8 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/L.Graticule.js"></script>
+  <script src="https://code.highcharts.com/highcharts.js"></script>
+  <script src="https://code.highcharts.com/highcharts-more.js"></script>
   <style>
     .print-header {
       display: none;
@@ -242,9 +244,13 @@
         display: none;
       }
 
-      .region-hidro, .pmad-text {
+      .region-hidro {
+        display: block;
+      }
+      
+      .pmad-text {
         grid-area: auto;
-        opacity: 1;
+        display: block;
       }
 
       .pmad-tabs {
