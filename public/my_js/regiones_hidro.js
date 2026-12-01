@@ -76,10 +76,10 @@ function selectRegion(index, focusTablist) {
     // if (hydroPanel) hydroPanel.hidden = false;
     if (hydroPanel) hydroPanel.classList.add("is-visible")
 
-    document.querySelector('.pmad-tabs-top').scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-    });
+    // document.querySelector('.pmad-tabs-top').scrollIntoView({
+    //     behavior: 'smooth',
+    //     block: 'start'
+    // });
 }
 
 function setupTabs() {
@@ -87,7 +87,14 @@ function setupTabs() {
         const tabs = Array.from(tablist.querySelectorAll(".pmad-tab"));
         tabs.forEach(tab => {
             const index = Number(tab.dataset.regionIndex);
-            tab.addEventListener("click", () => selectRegion(index));
+            tab.addEventListener("click", () => {
+                const before = tab.getBoundingClientRect().top;
+                selectRegion(index);
+                requestAnimationFrame(() => {
+                    const after = tab.getBoundingClientRect().top;
+                    window.scrollBy(0, after - before);
+                });
+            });
             tab.addEventListener("keydown", event => {
                 let nextIndex;
                 if (event.key === "ArrowRight") nextIndex = (index + 1) % regiones.length;

@@ -61,6 +61,7 @@
   <script src="my_js/mapaPmad.js"></script>
   <script src="my_js/actualizar_semanal.js"></script>
   <script src="my_js/regiones_hidro.js"></script>
+  <script src="my_js/plots_semanal.js"></script>
   <script src="https://code.highcharts.com/highcharts.js"></script>
   <script src="https://code.highcharts.com/highcharts-more.js"></script>
   <style>
@@ -162,6 +163,9 @@
           <span id="actualiza-reporte-button">
             <button class="button" id=update-draft-button onclick="actualizarReporteSemanal()">Actualizar datos</button>
           </span>
+          <span id="actualiza-plots-button">
+            <button class="button" id=update-plots-button onclick="updatePronoChartSeries()">Refrescar plots</button>
+          </span>
         {{/if}}
         <span>
           <button class="button" id=load-published-button onclick="loadPublished()">Cargar publicado</button>
@@ -212,6 +216,8 @@
         {{#if isSemanal}}
           cargarMapaCaudales()
           cargarMapaPmad(document.getElementById("mapa_pmad"))
+          createCharts()
+          updatePronoChartSeries()
         {{/if}}
       } catch (error) {
         alert('Falló la carga de contenido: ' + error.message)
@@ -279,6 +285,7 @@
 
       {{#if isSemanal}}
         html = removeLeafletMaps(html)
+        html = removePlots(html)
       {{/if}}
 
       return fetch(url, {
@@ -308,12 +315,13 @@
     }
 
     // new from template
-    function startFromTemplate() {
+    async function startFromTemplate() {
       const url = {{#if isSemanal}}"template_semanal"{{else}}"template"{{/if}};
-      loadContent(url)
+      await loadContent(url)
       {{#if isSemanal}}
-        cargarMapaCaudales()
-        cargarMapaPmad(document.getElementById("mapa_pmad"))
+        // cargarMapaCaudales()
+        // cargarMapaPmad(document.getElementById("mapa_pmad"))
+        // createCharts()
       {{/if}}
     }
 

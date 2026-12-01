@@ -19,7 +19,12 @@ app.use(express_static(path.join(__dirname,'..','public')));
 // app.use('/js',express_static('public'));
 app.use(express.json({ limit: '50mb' }));
 
-app.engine('handlebars', engine());
+app.engine('handlebars', engine({
+    helpers: {
+        json: obj => JSON.stringify(obj),
+        jsonAttr: obj => Handlebars.escapeExpression(JSON.stringify(obj))
+    }
+}));
 app.set('view engine', 'handlebars');
 app.set('views', path.join(__dirname,'..','views'));
 

@@ -24,6 +24,12 @@ export default async (page_url, isSemanal = false) => {
             });
         }));
     });
+    // wait for plots
+    await page.waitForFunction(() => {
+        const containers = document.querySelectorAll('.plot-container');
+        return containers.length > 0 &&
+            [...containers].every(container => container.querySelector('svg.highcharts-root'));
+    });
     // await page.evaluate(() => {
     //   return new Promise((resolve) => requestAnimationFrame(() => resolve));
     // });
