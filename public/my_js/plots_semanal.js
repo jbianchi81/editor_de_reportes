@@ -165,18 +165,12 @@ function updatePronoChartSeries() {
 }
 
 function updatePronoChart(td) {
-    console.log("start update prono chart series")
+    console.log("start updatePronoChart")
     
     const tr = td.closest("tr");
     if (!tr) return;
 
     const series_id = tr.dataset.series_id;
-    const match = td.textContent.match(/\[\s*([-\d.eE]+)\s*-\s*([-\d.eE]+)\s*\]/);
-    if (!match) return;
-
-    const minValue = parseFloat(match[1]);
-    const maxValue = parseFloat(match[2]);
-    const meanValue = (minValue + maxValue) / 2;
 
     const chart_and_graph = td.closest(".chart-and-graph")
     if (!chart_and_graph) return;
@@ -186,6 +180,27 @@ function updatePronoChart(td) {
     
     const chart = Highcharts.charts.find( c => c && c.renderTo.id === chart_container.id)
     if(!chart) return;
+
+    const obs_series = chart.get(`${series_id}-obs`);
+    if (!obs_series) return;
+
+    const series_prono_range = chart.get(`${series_id}-prono`)
+    const series_prono_mean = chart.get(`${series_id}-prono-mean`)
+
+    const match = td.textContent.match(/\[\s*([-\d.eE]+)\s*-\s*([-\d.eE]+)\s*\]/);
+    if (!match) {
+        if (series_prono_range) {    
+            series_prono_range.remove();
+        }
+        if (series_prono_mean) {
+            series_prono_mean.remove();
+        }
+        delete tr.dataset.pronoStats;
+        return;
+    }
+    const minValue = parseFloat(match[1]);
+    const maxValue = parseFloat(match[2]);
+    const meanValue = (minValue + maxValue) / 2;
 
     const ts = new Date()
     ts.setHours(0,0,0,0)
@@ -212,16 +227,7 @@ function updatePronoChart(td) {
         max: maxValue
     })
 
-    console.debug("set data for series_id " + series_id)
-
-    const series_prono_range = chart.get(`${series_id}-prono`)
-
-    const obs_series = chart.get(`${series_id}-obs`);
-    if (!obs_series) return;
-
     if (!series_prono_range) {
-
-        console.debug("adding prono series range")
 
         chart.addSeries({
         id: `${series_id}-prono`,
@@ -239,16 +245,10 @@ function updatePronoChart(td) {
         }
         }, false);
     } else {
-        console.debug("updating prono series range")
-
         series_prono_range.setData(range_data)
     }
 
-    const series_prono_mean = chart.get(`${series_id}-prono-mean`)
-
     if (!series_prono_mean) {
-
-        console.debug("adding prono series mean")
 
         chart.addSeries({
         id: `${series_id}-prono-mean`,
@@ -264,8 +264,6 @@ function updatePronoChart(td) {
         }
         }, false);
     } else {
-        console.debug("updating prono series mean")
-
         series_prono_mean.setData(mean_data)
     } 
     

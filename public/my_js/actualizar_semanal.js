@@ -12,9 +12,10 @@ function setAttribute(id, attribute, value) {
     }
 }
 
-function appendCell(row, value) {
+function appendCell(row, value, classlist) {
     const cell = document.createElement("td");
     cell.textContent = value == null ? "" : String(value);
+    cell.classList = classlist
     row.appendChild(cell);
 }
 
@@ -25,16 +26,20 @@ function renderWeeklyRows(rows, element_id) {
     const fragment = document.createDocumentFragment();
     for (const station of rows || []) {
         const row = document.createElement("tr");
+        row.classList = "hidro-data-row"
         const attributes = {
             id: station.estacion_id,
             series_id: station.series_id,
+            estacion_nombre: station.estacion_nombre,
             x: station.x,
             y: station.y,
             status_color: station.status_color,
             status_text: station.status_text,
             percentil: station.percentil,
             tendencia: station.tendencia_text || station.tendencia,
-            aviso: station.aviso_text
+            aviso: station.aviso_text,
+            obs: JSON.stringify(station.obs),
+            "prono-stats": JSON.stringify(station.prono_stats)
         };
         for (const [name, value] of Object.entries(attributes)) {
             row.setAttribute(`data-${name}`, value == null ? "" : String(value));
@@ -58,7 +63,7 @@ function renderWeeklyRows(rows, element_id) {
         appendCell(row, station.obs_stats && station.obs_stats.mean);
         const forecastMin = station.prono_stats && station.prono_stats.min;
         const forecastMax = station.prono_stats && station.prono_stats.max;
-        appendCell(row, `[${forecastMin == null ? "" : forecastMin} - ${forecastMax == null ? "" : forecastMax}]`);
+        appendCell(row, `[${forecastMin == null ? "" : forecastMin} - ${forecastMax == null ? "" : forecastMax}]`, "prono-range");
         appendCell(row, station.tendencia);
         appendCell(row, "");
         fragment.appendChild(row);
@@ -93,6 +98,7 @@ async function actualizarReporteSemanal() {
                 }
             }
         }
+        updatePronoChartSeries()
         setText("proxima-fecha", values.proxima_fecha);
 
         // actualiza mapa

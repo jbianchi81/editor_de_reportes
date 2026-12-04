@@ -174,7 +174,7 @@
       }
 
       .plot-container {
-        width: 714px;
+        width: 718px;
       }
 
       #report_container #lista-notas {
@@ -282,6 +282,10 @@
 
       #mapa_pmad {
         height: 83%;
+      }
+
+      #pmad-opacity-slider {
+        display: none;
       }
 
       /* --G-- */
@@ -485,6 +489,15 @@
         updatePronoChartSeries()
       </script>
       <script src="my_js/hidro_links_modal.js"></script>
+      <script>
+        window.addEventListener('beforeprint', () => {
+            Highcharts.charts.forEach(chart => {
+                if (chart) {
+                    chart.setSize(718, null, false); // chart.reflow();
+                }
+            });
+        });
+      </script>
       <!-- Fin Reporte  -->
     </main>
     <footer class="main-footer">

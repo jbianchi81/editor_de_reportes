@@ -101,7 +101,7 @@
     "hidro": [
         {
             "id": "alto-parana",
-            "nombre": "Río Paraná en Brasil",
+            "nombre": "Paraná en Brasil",
             "series": [
                 16493,
                 940,
@@ -117,7 +117,7 @@
         },
         {
             "id": "parana-medio",
-            "nombre": "Parana Medio",
+            "nombre": "Parana Paraguay - Argentina",
             "series": [
                 942,
                 936,
@@ -139,7 +139,7 @@
         },
         {
             "id": "parana-inferior",
-            "nombre": "Paraná inferior",
+            "nombre": "Paraná medio e inferior",
             "series_altura": [
                 19,
                 23,
