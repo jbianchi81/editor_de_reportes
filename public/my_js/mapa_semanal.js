@@ -136,8 +136,11 @@ function cargarMapaCaudales(cargar_cuencas, fecha_box) {
         })
         .catch(err => console.error("Error cargando ríos:", err));
 
+    // tabla_caudales
+    const tabla_caudales_container = document.getElementById("tabla-caudales-container")
+
     // 6. Cargar los datos dinámicos desde el JSON
-    actualizarDatosMapaCaudales(mapa_caudales, fecha_box)
+    actualizarDatosMapaCaudales(mapa_caudales, fecha_box, tabla_caudales_container)
     
     // window.addEventListener('beforeprint', () => {
         // document.getElementById("mapa").style.height = "630px";
@@ -170,7 +173,14 @@ function fitMarkersMapaCaudal(mapa_caudales, feature_group_datos) {
     }
 }
 
-function actualizarDatosMapaCaudales(mapa_caudales, fecha_box) {
+function appendCell(row, value, classlist, type="td") {
+    const cell = document.createElement(type);
+    cell.textContent = value == null ? "" : String(value);
+    cell.classList = classlist
+    row.appendChild(cell);
+}
+
+function actualizarDatosMapaCaudales(mapa_caudales, fecha_box, tabla_caudales_container) {
     fetch('json/datos_mapa_semanal.json')
         .then(response => response.json())
         .then(datosSemana => {
@@ -185,6 +195,13 @@ function actualizarDatosMapaCaudales(mapa_caudales, fecha_box) {
                 fechaDiv.innerHTML = datosSemana.fecha;
                 document.getElementById("mapa").appendChild(fechaDiv);
             }
+
+            // tabla caudales
+            const tabla_caudales = document.createElement("table")
+            const tabla_header_row = document.createElement("tr")
+            appendCell(tabla_header_row, "Sección", undefined, "th");
+            appendCell(tabla_header_row, "Estado", undefined, "th");
+            tabla_caudales.appendChild(tabla_header_row);
 
             // Generar los marcadores
             for (const [clave, coord] of Object.entries(coordenadas)) {
@@ -208,9 +225,22 @@ function actualizarDatosMapaCaudales(mapa_caudales, fecha_box) {
                             className: 'info-estacion'
                         });
                     feature_group_datos.addLayer(layer)
+
+                    // agrega fila a tabla caudales
+                    const fila = document.createElement("tr");
+                    fila.dataset.id = clave;
+                    appendCell(fila, titulo, "tabla-caudales-titulo");
+                    appendCell(fila, textoHTML, "tabla-caudales-texto");
+                    tabla_caudales.appendChild(fila)
                 }
             }
             fitMarkersMapaCaudal(mapa_caudales, feature_group_datos)
+
+            // adjunta tabla al dom
+            if(tabla_caudales_container) {
+                tabla_caudales_container.innerHTML = "";
+                tabla_caudales_container.appendChild(tabla_caudales);
+            }
         })
         .catch(err => console.error("Error cargando el JSON de datos:", err));
 
