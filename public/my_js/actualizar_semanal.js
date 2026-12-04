@@ -75,7 +75,7 @@ function renderWeeklyRows(rows, element_id) {
 async function actualizarReporteSemanal() {
     document.body.style.cursor = "wait"
     try {
-        const response = await fetch("/api/template_semanal", { cache: "no-store" });
+        const response = await fetch("api/template_semanal", { cache: "no-store" });
         document.body.style.cursor = "default"
         if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
